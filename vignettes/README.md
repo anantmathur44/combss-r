@@ -1,4 +1,4 @@
-# Vignette for using COMBSS package
+# Vignette for using `combss` package
 
 
 
