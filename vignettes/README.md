@@ -151,15 +151,15 @@ and evaluates LOOCV error on the chosen subset.
 set.seed(102)
 n <- 100; p <- 200
 beta <- c(3, 2, 1.5, 1, 0.5, rep(0, p - 5))
-x <- matrix(rnorm(n * p), n, p)
-x[,4] <- x[,5]+rnorm(n,sd=0.01)
-x[,3] <- x[,2]+rnorm(n,sd=0.01)
-y <- as.numeric(x %*% beta + rnorm(n) * 0.5)
+xx <- matrix(rnorm(n * p), n, p)
+xx[,4] <- xx[,5]+rnorm(n,sd=0.01)
+xx[,3] <- xx[,2]+rnorm(n,sd=0.01)
+yy <- as.numeric(xx %*% beta + rnorm(n) * 0.5)
 ```
 
 
 ```{r, eval = FALSE}
-cv <- combss_cv(x, y, family = "gaussian", q = 6)
+cv <- combss_cv(xx, yy, family = "gaussian", q = 6)
 cv$best_lambda
 ```
 
