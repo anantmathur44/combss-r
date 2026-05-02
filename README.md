@@ -29,10 +29,16 @@ n <- 200; p <- 30
 beta <- c(3, 2, 1.5, 1, 0.5, rep(0, p - 5))
 x <- matrix(rnorm(n * p), n, p)
 y <- as.numeric(x %*% beta + rnorm(n) * 0.5)
+```
 
+```
 fit <- combss(x, y, family = "gaussian", q = 10)
 fit$subset_list   # selected features for k = 1, ..., 10
-#or use summary function
+```
+
+or use summary function
+
+```
 summary(fit)
 COMBSS fit
   family:    gaussian
@@ -66,6 +72,9 @@ fit <- combss(x[itr, ], ybin[itr],
               family = "binomial", q = 15)
 fit$subset      # best subset by validation accuracy
 [1]  1  2  3  4  5  6  8 13 21 22 26
+```
+
+```
 fit$accuracy    # validation accuracy at best k
 [1] 0.9666667
 ```
