@@ -15,7 +15,7 @@ From GitHub:
 
 ```r
 # install.packages("remotes")
-remotes::install_github("benoit-liquet/COMBSS")
+remotes::install_github("benoit-liquet/combss")
 ```
 
 ## Quick start
