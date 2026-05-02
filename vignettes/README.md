@@ -166,3 +166,27 @@ cv$best_lambda
 ```
 [1] 0
 ```
+
+
+## Predicting on new data
+
+`predict()` refits on the chosen subset of the original training data
+and predicts on `newx`.
+
+```{r}
+preds <- predict(fit, newx = x[iva, ],
+                 x_train = x[itr, ], y_train = y[itr])
+head(preds)
+```
+```
+[1] -2.94159809 -6.56104048  1.71124589  4.53489027  0.11400216 -0.02461332
+```
+
+## References
+
+- Moka, S., Liquet, B., Zhu, H. and Muller, S. (2024).
+  COMBSS: best subset selection via continuous optimization.
+  *Statistics and Computing*. \doi{10.1007/s11222-024-10387-8}
+- Mathur, A., Liquet, B., Muller, S. and Moka, S. (2026).
+  Parsimonious Subset Selection for Generalized Linear Models with
+  Biomedical Applications. arXiv:2603.21952.
