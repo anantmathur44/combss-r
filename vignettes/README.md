@@ -185,7 +185,7 @@ head(preds)
 ## References
 
 - Moka, S., Liquet, B., Zhu, H. and Muller, S. (2024).
-  COMBSS: best subset selection via continuous optimization.
+  [COMBSS: best subset selection via continuous optimization](https://link.springer.com/article/10.1007/s11222-024-10387-8).
   *Statistics and Computing*. \doi{10.1007/s11222-024-10387-8}
 - Mathur, A., Liquet, B., Muller, S. and Moka, S. (2026).
   Parsimonious Subset Selection for Generalized Linear Models with
