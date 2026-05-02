@@ -32,35 +32,26 @@ y <- as.numeric(x %*% beta + rnorm(n) * 0.5)
 
 fit <- combss(x, y, family = "gaussian", q = 10)
 fit$subset_list   # selected features for k = 1, ..., 10
-[[1]]
-[1] 1
+#or use summary function
+summary(fit)
+COMBSS fit
+  family:    gaussian
+  n, p:      200, 30
+  q:         10
+  lam_ridge: 0
+  (no validation data; subset_list only)
 
-[[2]]
-[1] 1 2
-
-[[3]]
-[1] 1 2 3
-
-[[4]]
-[1] 1 2 3 4
-
-[[5]]
-[1] 1 2 3 4 5
-
-[[6]]
-[1]  1  2  3  4  5 22
-
-[[7]]
-[1]  1  2  3  4  5 11 22
-
-[[8]]
-[1]  1  2  3  4  5 11 18 22
-
-[[9]]
-[1]  1  2  3  4  5 11 13 18 22
-
-[[10]]
- [1]  1  2  3  4  5 11 13 18 19 22
+Subset path:
+  k= 1  features: 1 
+  k= 2  features: 1,2 
+  k= 3  features: 1,2,3 
+  k= 4  features: 1,2,3,4 
+  k= 5  features: 1,2,3,4,5 
+  k= 6  features: 1,2,3,4,5,22 
+  k= 7  features: 1,2,3,4,5,11,22 
+  k= 8  features: 1,2,3,4,5,11,18,22 
+  k= 9  features: 1,2,3,4,5,11,13,18,22 
+  k=10  features: 1,2,3,4,5,11,13,18,19,22 
 ```
 
 `family = "linear"` is accepted as an alias for `"gaussian"`.
