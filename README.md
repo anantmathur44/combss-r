@@ -70,6 +70,9 @@ itr <- 1:140; iva <- 141:200
 fit <- combss(x[itr, ], ybin[itr],
               x_val = x[iva, ], y_val = ybin[iva],
               family = "binomial", q = 15)
+```
+
+```
 fit$subset      # best subset by validation accuracy
 [1]  1  2  3  4  5  6  8 13 21 22 26
 ```
