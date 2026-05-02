@@ -15,7 +15,7 @@ From GitHub:
 
 ```r
 # install.packages("remotes")
-remotes::install_github("saratmoka/combss-r")
+remotes::install_github("benoit-liquet/COMBSS")
 ```
 
 ## Quick start
@@ -78,9 +78,9 @@ cv$best_lambda
 
 ## Authors
 
-- [Sarat Moka](https://github.com/saratmoka) (maintainer)
+- [Sarat Moka](https://github.com/saratmoka) 
 - [Anant Mathur](https://anantmathur44.github.io/)
-- [Benoit Liquet](https://benoit-liquet.github.io/)
+- [Benoit Liquet](https://benoit-liquet.github.io/) (maintainer)
 
 ## See also
 
