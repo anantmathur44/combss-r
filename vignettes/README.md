@@ -135,6 +135,13 @@ accuracy:  0.87
 subset:    1, 2, 3, 4, 5, 12
 ```
 
+### On real dataset 
+
+See [https://github.com/benoit-liquet/COMBSS-GLM-R/tree/main/APPLICATION](Khan data set) to see an illustration of COMBSS for the multinomial model on a real data set.
+
+
+
+
 ## LOOCV ridge selection
 
 For each candidate ridge penalty `lam_ridge`, `combss_cv()` runs COMBSS
