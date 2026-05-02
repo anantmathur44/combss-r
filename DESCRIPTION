@@ -3,11 +3,11 @@ Type: Package
 Title: Continuous Optimisation Towards Best Subset Selection
 Version: 0.1.0
 Authors@R: c(
-    person("Sarat", "Moka", email = "s.moka@unsw.edu.au",
+    person("Benoit", "Liquet", email = "benoit.liquet@univ-pau.fr",
            role = c("aut", "cre"),
            comment = c(ORCID = "0000-0003-2868-9420")),
     person("Anant", "Mathur", role = "aut"),
-    person("Benoit", "Liquet", role = "aut"))
+    person("Sarat", "Moka", role = "aut"))
 Description: Best subset selection in generalised linear models via continuous
     optimisation. Reformulates the NP-hard discrete subset selection problem as
     a continuous optimisation over the hypercube [0,1]^p, solved via a
@@ -17,8 +17,7 @@ Description: Best subset selection in generalised linear models via continuous
     <doi:10.1007/s11222-024-10387-8> and Mathur, Liquet, Muller and Moka
     (2026) <arXiv:2603.21952>.
 License: GPL-3
-URL: https://github.com/saratmoka/combss-r
-BugReports: https://github.com/saratmoka/combss-r/issues
+URL: https://github.com/benoit-liquet/COMBSS
 Encoding: UTF-8
 Imports:
     glmnet (>= 4.0),
