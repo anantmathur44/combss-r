@@ -32,6 +32,35 @@ y <- as.numeric(x %*% beta + rnorm(n) * 0.5)
 
 fit <- combss(x, y, family = "gaussian", q = 10)
 fit$subset_list   # selected features for k = 1, ..., 10
+[[1]]
+[1] 1
+
+[[2]]
+[1] 1 2
+
+[[3]]
+[1] 1 2 3
+
+[[4]]
+[1] 1 2 3 4
+
+[[5]]
+[1] 1 2 3 4 5
+
+[[6]]
+[1]  1  2  3  4  5 22
+
+[[7]]
+[1]  1  2  3  4  5 11 22
+
+[[8]]
+[1]  1  2  3  4  5 11 18 22
+
+[[9]]
+[1]  1  2  3  4  5 11 13 18 22
+
+[[10]]
+ [1]  1  2  3  4  5 11 13 18 19 22
 ```
 
 `family = "linear"` is accepted as an alias for `"gaussian"`.
