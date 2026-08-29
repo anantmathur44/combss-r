@@ -64,3 +64,34 @@ test_that("invalid family is rejected", {
   expect_error(combss(d$x, d$y, family = "poisson", q = 3),
                "must be one of")
 })
+
+test_that("lambda_selection defaults to zero", {
+  d <- make_linear_data(n = 30, p = 5)
+  fit <- combss(d$x, d$y, family = "gaussian", q = 1,
+                Niter = 1, verbose = FALSE)
+  expect_equal(fit$lambda_selection, 0)
+  expect_equal(fit$lam_ridge, 0)
+})
+
+test_that("lam_ridge remains a deprecated alias", {
+  d <- make_linear_data(n = 30, p = 5)
+  fit <- expect_warning(
+    combss(d$x, d$y, family = "gaussian", q = 1,
+           lam_ridge = 0.2, Niter = 1, verbose = FALSE),
+    "deprecated"
+  )
+  expect_equal(fit$lambda_selection, 0.2)
+})
+
+test_that("conflicting selection penalty names are rejected", {
+  d <- make_linear_data(n = 30, p = 5)
+  expect_warning(
+    expect_error(
+      combss(d$x, d$y, family = "gaussian", q = 1,
+             lambda_selection = 0.1, lam_ridge = 0.2,
+             Niter = 1, verbose = FALSE),
+      "must agree"
+    ),
+    "deprecated"
+  )
+})

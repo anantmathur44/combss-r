@@ -18,7 +18,9 @@
 #' @param x_val,y_val Optional validation data. When provided, the best `k`
 #'   is selected by validation metric and `coef_` is returned for the best
 #'   subset.
-#' @param lam_ridge Ridge penalty for the inner solver. Default `0`.
+#' @param lambda_selection Ridge penalty inside the COMBSS inner solver.
+#'   Default `0`. This does not control sparsity; subset size `k` does.
+#' @param lam_ridge Deprecated alias for `lambda_selection`.
 #' @param Niter Number of homotopy iterations. Default `25`.
 #' @param alpha Frank-Wolfe step size. Default `0.01`.
 #' @param scale Column-normalise `x` before the algorithm. Default `TRUE`.
@@ -59,7 +61,8 @@ combss <- function(x, y,
                    family = c("gaussian", "binomial", "multinomial"),
                    q = NULL,
                    x_val = NULL, y_val = NULL,
-                   lam_ridge = 0,
+                   lambda_selection = NULL,
+                   lam_ridge = NULL,
                    Niter = 25,
                    alpha = 0.01,
                    scale = TRUE,
@@ -67,6 +70,10 @@ combss <- function(x, y,
                    verbose = FALSE) {
 
   family <- resolve_family(family)
+  lambda_selection <- resolve_selection_penalty(
+    lambda_selection = lambda_selection,
+    lam_ridge = lam_ridge
+  )
   x <- as.matrix(x)
   n <- nrow(x); p <- ncol(x)
   if (is.null(q)) q <- min(n, p)
@@ -110,7 +117,7 @@ combss <- function(x, y,
     t_init <- rep(k_relax / p_sel, p_sel)
     res <- fw_loop(t_init, k_relax, X_run, y,
                    cal$delta_min, cal$delta_max,
-                   Niter, alpha, lam_ridge,
+                   Niter, alpha, lambda_selection,
                    mand_idx, sel_idx, solve_inner)
     subset_list[[k]] <- res$selected
     if (verbose) {
@@ -123,11 +130,23 @@ combss <- function(x, y,
     family       = family,
     subset_list  = subset_list,
     subset       = NULL,
-    lam_ridge    = lam_ridge,
+    lambda_selection = lambda_selection,
+    lam_ridge    = lambda_selection,
     q            = q,
     n            = n,
     p            = p,
-    feature_names = colnames(x)
+    feature_names = colnames(x),
+    lambda_refit = NULL,
+    lambda_refit_min = NULL,
+    lambda_refit_1se = NULL,
+    refit_rule = NULL,
+    refit_measure = NULL,
+    coef_ = NULL,
+    intercept_ = NULL,
+    classes_ = NULL,
+    final_model = NULL,
+    cv_results = NULL,
+    preprocessing = NULL
   )
   out[[if (family == "gaussian") "mse" else "accuracy"]] <- NULL
 

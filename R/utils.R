@@ -83,3 +83,35 @@ resolve_family <- function(family) {
   }
   family
 }
+
+#' Resolve the COMBSS selection-ridge penalty.
+#'
+#' `lam_ridge` is retained as a deprecated alias so existing callers continue
+#' to work while the public API moves to the more precise
+#' `lambda_selection` name.
+#'
+#' @param lambda_selection New public parameter, or `NULL` when omitted.
+#' @param lam_ridge Deprecated alias, or `NULL` when omitted.
+#' @return A single non-negative numeric value.
+#' @keywords internal
+#' @noRd
+resolve_selection_penalty <- function(lambda_selection = NULL,
+                                      lam_ridge = NULL) {
+  if (!is.null(lam_ridge)) {
+    warning("`lam_ridge` is deprecated; use `lambda_selection` instead.",
+            call. = FALSE)
+  }
+  if (!is.null(lambda_selection) && !is.null(lam_ridge) &&
+      !isTRUE(all.equal(as.numeric(lambda_selection),
+                        as.numeric(lam_ridge)))) {
+    stop("`lambda_selection` and deprecated `lam_ridge` must agree when both are supplied.",
+         call. = FALSE)
+  }
+  value <- if (!is.null(lambda_selection)) lambda_selection else
+    if (!is.null(lam_ridge)) lam_ridge else 0
+  if (length(value) != 1L || !is.numeric(value) || !is.finite(value) || value < 0) {
+    stop("`lambda_selection` must be one finite, non-negative numeric value.",
+         call. = FALSE)
+  }
+  as.numeric(value)
+}

@@ -39,7 +39,7 @@ combss_cv <- function(x, y,
   for (lam in lambda_grid) {
     if (verbose) message(sprintf("lambda = %g", lam))
     fit <- combss(x, y, family = family, q = q,
-                  lam_ridge = lam, Niter = Niter, verbose = FALSE)
+                  lambda_selection = lam, Niter = Niter, verbose = FALSE)
     for (k in seq_len(q)) {
       idx <- fit$subset_list[[k]]
       metric_k <- loocv_metric(x, y, idx, family)
