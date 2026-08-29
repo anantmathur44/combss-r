@@ -6,7 +6,7 @@ print.combss <- function(x, ...) {
   cat("  q:         ", x$q, "\n", sep = "")
   cat("  lam_ridge: ", x$lam_ridge, "\n", sep = "")
   if (!is.null(x$subset)) {
-    cat("  best k:    ", length(x$subset), "\n", sep = "")
+    cat("  best k:    ", x$best_k, "\n", sep = "")
     if (!is.null(x$mse))
       cat("  mse:       ", signif(x$mse, 5), "\n", sep = "")
     if (!is.null(x$accuracy))
@@ -22,13 +22,16 @@ print.combss <- function(x, ...) {
 summary.combss <- function(object, ...) {
   print(object)
   cat("\nSubset path:\n")
-  for (k in seq_along(object$subset_list)) {
-    feats <- object$subset_list[[k]]
-    line <- sprintf("  k=%2d  features: %s", k, paste(feats, collapse = ","))
+  sizes <- if (!is.null(object$subset_sizes)) object$subset_sizes else
+    seq_along(object$subset_list)
+  for (position in seq_along(object$subset_list)) {
+    feats <- object$subset_list[[position]]
+    line <- sprintf("  k=%2d  features: %s", sizes[position],
+                    paste(feats, collapse = ","))
     if (!is.null(object$mse_path))
-      line <- paste0(line, sprintf("  mse=%.4f", object$mse_path[k]))
+      line <- paste0(line, sprintf("  mse=%.4f", object$mse_path[position]))
     if (!is.null(object$accuracy_path))
-      line <- paste0(line, sprintf("  acc=%.4f", object$accuracy_path[k]))
+      line <- paste0(line, sprintf("  acc=%.4f", object$accuracy_path[position]))
     cat(line, "\n")
   }
   invisible(object)
@@ -50,9 +53,14 @@ summary.combss <- function(object, ...) {
 #' @export
 coef.combss <- function(object, k = NULL, ...) {
   if (is.null(k)) {
-    k <- if (!is.null(object$best_k)) object$best_k else object$q
+    k <- if (!is.null(object$best_k)) object$best_k else
+      tail(object$subset_sizes, 1L)
   }
-  object$subset_list[[k]]
+  position <- match(k, object$subset_sizes)
+  if (is.na(position)) {
+    stop("The requested `k` was not evaluated by this fit.", call. = FALSE)
+  }
+  object$subset_list[[position]]
 }
 
 #' Predict from a `combss` fit.
@@ -83,9 +91,14 @@ predict.combss <- function(object, newx, x_train, y_train, k = NULL, ...) {
     stop("`x_train` and `y_train` are required to refit on the chosen subset.",
          call. = FALSE)
   if (is.null(k)) {
-    k <- if (!is.null(object$best_k)) object$best_k else object$q
+    k <- if (!is.null(object$best_k)) object$best_k else
+      tail(object$subset_sizes, 1L)
   }
-  idx <- object$subset_list[[k]]
+  position <- match(k, object$subset_sizes)
+  if (is.na(position)) {
+    stop("The requested `k` was not evaluated by this fit.", call. = FALSE)
+  }
+  idx <- object$subset_list[[position]]
   refit_predict(as.matrix(x_train), y_train, as.matrix(newx),
                 idx, object$family)
 }

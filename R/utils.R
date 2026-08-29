@@ -115,3 +115,54 @@ resolve_selection_penalty <- function(lambda_selection = NULL,
   }
   as.numeric(value)
 }
+
+#' Resolve fixed/path model sizes and mandatory predictors.
+#'
+#' @keywords internal
+#' @noRd
+resolve_model_sizes <- function(n, p, q = NULL, k = NULL, mandatory = NULL) {
+  mandatory <- if (is.null(mandatory)) integer(0) else mandatory
+  if (!is.numeric(mandatory) || any(!is.finite(mandatory)) ||
+      any(mandatory != as.integer(mandatory))) {
+    stop("`mandatory` must contain integer predictor indices.", call. = FALSE)
+  }
+  mandatory <- sort(unique(as.integer(mandatory)))
+  if (any(mandatory < 1L | mandatory > p)) {
+    stop("`mandatory` indices must be between 1 and p.", call. = FALSE)
+  }
+  mandatory_count <- length(mandatory)
+
+  if (!is.null(k)) {
+    if (length(k) != 1L || !is.numeric(k) || !is.finite(k) ||
+        k != as.integer(k)) {
+      stop("`k` must be one integer model size.", call. = FALSE)
+    }
+    k <- as.integer(k)
+    if (k < 1L || k > min(n, p)) {
+      stop("`k` must be between 1 and min(n, p).", call. = FALSE)
+    }
+  }
+
+  if (is.null(q)) q <- if (is.null(k)) min(n, p) else k
+  if (length(q) != 1L || !is.numeric(q) || !is.finite(q) ||
+      q != as.integer(q)) {
+    stop("`q` must be one integer model size.", call. = FALSE)
+  }
+  q <- as.integer(q)
+  if (q < 1L || q > p) {
+    stop("`q` must be between 1 and p.", call. = FALSE)
+  }
+  if (!is.null(k) && k > q) stop("`k` cannot exceed `q`.", call. = FALSE)
+  if (q < mandatory_count) {
+    stop("`q` cannot be smaller than the number of mandatory predictors.",
+         call. = FALSE)
+  }
+  if (!is.null(k) && k < mandatory_count) {
+    stop("`k` cannot be smaller than the number of mandatory predictors.",
+         call. = FALSE)
+  }
+
+  first_k <- max(1L, mandatory_count)
+  sizes <- if (is.null(k)) seq.int(first_k, q) else k
+  list(q = q, k = k, sizes = as.integer(sizes), mandatory = mandatory)
+}

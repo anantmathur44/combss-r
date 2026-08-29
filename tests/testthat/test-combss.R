@@ -95,3 +95,48 @@ test_that("conflicting selection penalty names are rejected", {
     "deprecated"
   )
 })
+
+test_that("fixed k stores the exact ridge refit and full coefficients", {
+  d <- make_linear_data(n = 50, p = 6)
+  fit <- combss(
+    d$x, d$y, family = "gaussian", k = 2,
+    lambda_refit = 0.1, Niter = 1, verbose = FALSE
+  )
+  expect_equal(fit$best_k, 2)
+  expect_length(fit$subset_list, 1)
+  expect_equal(fit$subset_sizes, 2)
+  expect_length(fit$subset, 2)
+  expect_length(fit$coef_, 6)
+  expect_equal(fit$lambda_refit, 0.1)
+  expect_false(is.null(fit$final_model))
+  expect_setequal(coef(fit, k = 2), fit$subset)
+})
+
+test_that("refit CV records lambda.min and lambda.1se", {
+  d <- make_linear_data(n = 45, p = 5)
+  fit <- combss(
+    d$x, d$y, family = "gaussian", k = 2,
+    refit_rule = "lambda.1se",
+    refit_lambda_grid = c(0, 0.01, 0.1, 1),
+    refit_n_folds = 3, seed = 7,
+    Niter = 1, verbose = FALSE
+  )
+  expect_equal(fit$lambda_refit, fit$lambda_refit_1se)
+  expect_gte(fit$lambda_refit_1se, fit$lambda_refit_min)
+  expect_named(fit$cv_results, c(
+    "lambda", "mean_error", "std_error", "se", "n_folds", "fold_errors"
+  ))
+})
+
+test_that("mandatory predictors count toward total model size", {
+  d <- make_linear_data(n = 40, p = 6)
+  fit <- combss(
+    d$x, d$y, family = "gaussian", q = 3,
+    mandatory = c(1, 3), refit = "none",
+    Niter = 1, verbose = FALSE
+  )
+  expect_equal(fit$subset_sizes, c(2, 3))
+  expect_setequal(fit$subset_list[[1]], c(1, 3))
+  expect_true(all(vapply(fit$subset_list, length, integer(1)) ==
+                  fit$subset_sizes))
+})
