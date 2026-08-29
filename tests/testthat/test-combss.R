@@ -140,3 +140,46 @@ test_that("mandatory predictors count toward total model size", {
   expect_true(all(vapply(fit$subset_list, length, integer(1)) ==
                   fit$subset_sizes))
 })
+
+test_that("predict uses stored state and supports classification probabilities", {
+  d <- make_linear_data(n = 60, p = 6)
+  y <- factor(ifelse(d$x[, 1] > 0, "case", "control"))
+  fit <- combss(
+    d$x, y, family = "binomial", k = 2,
+    lambda_refit = 0.1, Niter = 1, verbose = FALSE
+  )
+  pred <- predict(fit, d$x[1:5, , drop = FALSE])
+  prob <- predict(fit, d$x[1:5, , drop = FALSE], type = "prob")
+  expect_length(pred, 5)
+  expect_length(prob, 5)
+  expect_true(all(prob >= 0 & prob <= 1))
+})
+
+test_that("predict rejects selection-only fits and wrong schemas", {
+  d <- make_linear_data(n = 40, p = 5)
+  path <- combss(
+    d$x, d$y, family = "gaussian", q = 2,
+    Niter = 1, verbose = FALSE
+  )
+  expect_error(predict(path, d$x[1:2, , drop = FALSE]),
+               "no final predictive model")
+
+  fit <- combss(
+    d$x, d$y, family = "gaussian", k = 2,
+    lambda_refit = 0.1, Niter = 1, verbose = FALSE
+  )
+  expect_error(predict(fit, d$x[1:2, -1, drop = FALSE]), "expects 5")
+})
+
+test_that("named prediction columns must keep their training order", {
+  d <- make_linear_data(n = 40, p = 5)
+  colnames(d$x) <- letters[1:5]
+  fit <- combss(
+    d$x, d$y, family = "gaussian", k = 2,
+    lambda_refit = 0.1, Niter = 1, verbose = FALSE
+  )
+  expect_error(
+    predict(fit, d$x[1:2, c(2, 1, 3, 4, 5), drop = FALSE]),
+    "exactly match"
+  )
+})
