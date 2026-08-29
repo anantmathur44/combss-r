@@ -4,9 +4,9 @@
 #' Reformulates the NP-hard discrete subset selection problem as a continuous
 #' optimisation over the hypercube `[0, 1]^p`, solved via a Frank-Wolfe
 #' homotopy algorithm. The inner ridge problem is solved with `glmnet`. For
-#' each subset size `k = 1, ..., q`, COMBSS returns the selected feature set;
-#' if validation data is supplied, the best `k` is chosen by validation MSE
-#' (Gaussian) or accuracy (binomial / multinomial).
+#' each requested total model size `k`, COMBSS returns the selected feature
+#' set. A fixed `k` creates a stored final predictive model; validation data
+#' can instead choose `k` by MSE (Gaussian) or accuracy (classification).
 #'
 #' @param x Numeric design matrix `(n, p)` without an intercept column.
 #' @param y Response. Numeric for `family = "gaussian"`; `{0, 1}` (or two-level
@@ -16,27 +16,43 @@
 #'   `"multinomial"`.
 #' @param q Maximum subset size. Defaults to `min(n, p)`.
 #' @param x_val,y_val Optional validation data. When provided, the best `k`
-#'   is selected by validation metric and `coef_` is returned for the best
-#'   subset.
+#'   is selected from refitted candidate models by the family metric.
 #' @param lambda_selection Ridge penalty inside the COMBSS inner solver.
 #'   Default `0`. This does not control sparsity; subset size `k` does.
 #' @param lam_ridge Deprecated alias for `lambda_selection`.
-#' @param Niter Number of homotopy iterations. Default `25`.
+#' @param Niter Homotopy schedule length. The algorithm performs exactly
+#'   `2 * Niter` Frank-Wolfe updates per requested model size. Default `25`.
 #' @param alpha Frank-Wolfe step size. Default `0.01`.
 #' @param scale Column-normalise `x` before the algorithm. Default `TRUE`.
 #' @param mandatory Optional integer vector of 1-indexed columns of `x` that
-#'   must be included in every model.
+#'   must be included in every model. These count toward the total `k`.
 #' @param verbose Print progress. Default `FALSE`.
+#' @param k Optional exact total model size. If supplied, only this size is
+#'   selected and a final model is fitted unless `refit = "none"`.
+#' @param refit Final-model mode: `"ridge"` (default), its alias
+#'   `"ridge_cv"`, or `"none"` for selection only.
+#' @param lambda_refit Final-model ridge penalty. A non-negative number is
+#'   used exactly, zero requests an unpenalised fit, and `NULL` tunes it using
+#'   training-only cross-validation.
+#' @param refit_rule Either `"lambda.min"` (default) or `"lambda.1se"`.
+#' @param refit_measure Inner-CV measure. Defaults to `"mse"` for Gaussian
+#'   and `"class"` for classification; `"deviance"` is also supported.
+#' @param refit_lambda_grid Optional non-negative penalty grid.
+#' @param refit_n_folds Number of training-only refit folds. Default `10`.
+#' @param seed Optional random seed for refit folds.
+#' @param standardize_refit Standardize selected predictors within each final
+#'   fit. Default `TRUE`.
 #'
 #' @return An object of class `"combss"`, a list with elements:
 #'   - `family`: one of `"gaussian"`, `"binomial"`, `"multinomial"`
-#'   - `subset_list`: list of length up to `q`; element `k` is an integer
-#'     vector of selected column indices (1-indexed) for subset size `k`
-#'   - `subset`: best subset (requires validation data; otherwise `NULL`)
+#'   - `subset_list`, `subset_sizes`: evaluated 1-indexed supports and sizes
+#'   - `subset`, `best_k`: chosen support and total size for fixed-k or
+#'     validation-selected fits
 #'   - `mse` / `accuracy`: validation metric for the best subset
 #'     (requires validation data)
-#'   - `lam_ridge`: ridge penalty used
-#'   - `q`: maximum subset size evaluated
+#'   - `lambda_selection`: inner selection penalty
+#'   - `lambda_refit`, `final_model`, `coef_`, `intercept_`: stored final
+#'     predictive state when a final model was fitted
 #'
 #' @references
 #' Moka, S., Liquet, B., Zhu, H. and Muller, S. (2024).
@@ -49,12 +65,13 @@
 #'
 #' @examples
 #' set.seed(1)
-#' n <- 200; p <- 30
-#' beta <- c(3, 2, 1.5, 1, 0.5, rep(0, p - 5))
+#' n <- 40; p <- 6
+#' beta <- c(3, 2, rep(0, p - 2))
 #' x <- matrix(rnorm(n * p), n, p)
 #' y <- as.numeric(x %*% beta + rnorm(n) * 0.5)
-#' fit <- combss(x, y, family = "gaussian", q = 10)
-#' fit$subset_list[1:5]
+#' fit <- combss(x, y, family = "gaussian", k = 2,
+#'               Niter = 1, lambda_refit = 0.1)
+#' predict(fit, x[1:3, ])
 #'
 #' @export
 combss <- function(x, y,

@@ -92,8 +92,11 @@ combss_cv <- function(x, y,
   mandatory_count <- length(unique(if (is.null(mandatory)) integer(0) else mandatory))
 
   if (is.null(k_grid)) {
-    if (is.null(q)) q <- min(n, p)
-    k_grid <- seq.int(max(1L, mandatory_count), as.integer(q))
+    size_defaults <- resolve_model_sizes(
+      n, p, q = q, k = NULL, mandatory = mandatory
+    )
+    q <- size_defaults$q
+    k_grid <- size_defaults$sizes
   }
   if (!is.numeric(k_grid) || !length(k_grid) || any(!is.finite(k_grid)) ||
       any(k_grid != as.integer(k_grid))) {

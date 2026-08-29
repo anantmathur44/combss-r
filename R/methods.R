@@ -4,7 +4,9 @@ print.combss <- function(x, ...) {
   cat("  family:    ", x$family, "\n", sep = "")
   cat("  n, p:      ", x$n, ", ", x$p, "\n", sep = "")
   cat("  q:         ", x$q, "\n", sep = "")
-  cat("  lam_ridge: ", x$lam_ridge, "\n", sep = "")
+  cat("  lambda_selection: ", x$lambda_selection, "\n", sep = "")
+  if (!is.null(x$lambda_refit))
+    cat("  lambda_refit:     ", signif(x$lambda_refit, 5), "\n", sep = "")
   if (!is.null(x$subset)) {
     cat("  best k:    ", x$best_k, "\n", sep = "")
     if (!is.null(x$mse))
@@ -13,7 +15,7 @@ print.combss <- function(x, ...) {
       cat("  accuracy:  ", signif(x$accuracy, 5), "\n", sep = "")
     cat("  subset:    ", paste(x$subset, collapse = ", "), "\n", sep = "")
   } else {
-    cat("  (no validation data; subset_list only)\n")
+    cat("  (selection path only; no final predictive model)\n")
   }
   invisible(x)
 }
@@ -54,7 +56,7 @@ summary.combss <- function(object, ...) {
 coef.combss <- function(object, k = NULL, ...) {
   if (is.null(k)) {
     k <- if (!is.null(object$best_k)) object$best_k else
-      tail(object$subset_sizes, 1L)
+      object$subset_sizes[length(object$subset_sizes)]
   }
   position <- match(k, object$subset_sizes)
   if (is.na(position)) {
@@ -146,7 +148,8 @@ predict.combss <- function(object, newx, x_train = NULL, y_train = NULL,
   if (is.null(type)) {
     type <- if (object$family == "gaussian") "response" else "class"
   }
-  if (!type %in% c("response", "class", "prob")) {
+  if (length(type) != 1L || is.na(type) ||
+      !type %in% c("response", "class", "prob")) {
     stop("`type` must be \"response\", \"class\", or \"prob\".",
          call. = FALSE)
   }

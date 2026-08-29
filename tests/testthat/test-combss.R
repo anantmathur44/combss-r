@@ -206,7 +206,7 @@ test_that("nested CV performs selection within outer training folds", {
 })
 
 test_that("legacy lambda-grid CV is retained with a leakage warning", {
-  d <- make_linear_data(n = 20, p = 4)
+  d <- make_linear_data(n = 20, p = 5)
   legacy <- expect_warning(
     combss_cv(
       d$x, d$y,

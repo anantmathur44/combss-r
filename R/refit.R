@@ -238,10 +238,14 @@ predict_combss_refit <- function(object, newx,
 }
 
 make_refit_fold_id <- function(y, family, nfolds, seed = NULL) {
-  if (length(nfolds) != 1L || nfolds < 2L || nfolds != as.integer(nfolds)) {
+  if (length(nfolds) != 1L || !is.numeric(nfolds) || !is.finite(nfolds) ||
+      nfolds < 2L || nfolds != as.integer(nfolds)) {
     stop("`refit_n_folds` must be an integer of at least 2.", call. = FALSE)
   }
   if (!is.null(seed)) {
+    if (length(seed) != 1L || !is.numeric(seed) || !is.finite(seed)) {
+      stop("`seed` must be one finite number or NULL.", call. = FALSE)
+    }
     had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
     if (had_seed) old_seed <- get(".Random.seed", envir = .GlobalEnv)
     on.exit({
