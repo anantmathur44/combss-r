@@ -183,3 +183,41 @@ test_that("named prediction columns must keep their training order", {
     "exactly match"
   )
 })
+
+test_that("nested CV performs selection within outer training folds", {
+  d <- make_linear_data(n = 36, p = 5)
+  fit <- combss_cv(
+    d$x, d$y,
+    family = "gaussian",
+    k_grid = c(1, 2),
+    n_folds = 3,
+    selection_rule = "1se",
+    Niter = 1,
+    lambda_refit = 0,
+    seed = 9,
+    verbose = FALSE
+  )
+  expect_s3_class(fit, "combss")
+  expect_true(fit$best_k %in% c(1, 2))
+  expect_equal(nrow(fit$outer_fold_results), 6)
+  expect_true(all(fit$outer_fold_results$n_train < nrow(d$x)))
+  expect_equal(fit$outer_cv_results$k, c(1, 2))
+  expect_false(is.null(fit$final_model))
+})
+
+test_that("legacy lambda-grid CV is retained with a leakage warning", {
+  d <- make_linear_data(n = 20, p = 4)
+  legacy <- expect_warning(
+    combss_cv(
+      d$x, d$y,
+      family = "gaussian",
+      q = 1,
+      lambda_grid = 0,
+      Niter = 1,
+      verbose = FALSE
+    ),
+    "deprecated"
+  )
+  expect_equal(legacy$best_lambda, 0)
+  expect_equal(nrow(legacy$results), 1)
+})
